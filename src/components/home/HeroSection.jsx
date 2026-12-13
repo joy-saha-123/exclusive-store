@@ -73,8 +73,8 @@ function ChevronDown({ open }) {
 }
 
 export default function HeroSection() {
-  const [openIndex, setOpenIndex] = useState(null); // open sub menu
-  const [mobileOpen, setMobileOpen] = useState(false); // whole list (mobile only)
+  const [openIndex, setOpenIndex] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const sidebarRef = useRef(null);
 
   useEffect(() => {
@@ -114,21 +114,21 @@ export default function HeroSection() {
         {/* Left: Category Sidebar + Dropdown */}
         <aside
           ref={sidebarRef}
-          className="relative w-full shrink-0 border-black/20 pt-4 md:w-[217px] md:border-r md:pt-10"
+          className="relative w-full shrink-0 border-black/20 pt-3 sm:pt-4 md:w-[217px] md:border-r md:pt-10"
         >
           {/* Mobile only: button to show / hide the category list */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
-            className="flex w-full cursor-pointer items-center justify-between rounded border border-black/20 px-4 py-3 text-left font-medium md:hidden"
+            className="flex w-full cursor-pointer items-center justify-between rounded-md border border-black/15 bg-white px-4 py-3 text-left text-sm font-medium text-black shadow-2xs transition hover:border-black/30 md:hidden"
           >
             <span>Categories</span>
             <ChevronDown open={mobileOpen} />
           </button>
 
           <ul
-            className={`mt-2 flex-col gap-1 md:mt-0 md:flex ${
+            className={`mt-2 flex-col gap-1 rounded-md border border-black/10 bg-white p-2 md:mt-0 md:flex md:rounded-none md:border-0 md:bg-transparent md:p-0 ${
               mobileOpen ? "flex" : "hidden"
             }`}
           >
@@ -140,11 +140,11 @@ export default function HeroSection() {
                 <li key={cat.name} className="relative">
                   {hasSub ? (
                     <>
-                      <div className="flex items-center justify-between pr-4">
+                      <div className="flex items-center justify-between pr-2 md:pr-4">
                         <Link
                           href={cat.href}
                           onClick={closeAll}
-                          className="flex-1 py-2 text-left text-base text-black transition hover:text-[#DB4444]"
+                          className="flex-1 py-2 text-left text-sm text-black transition hover:text-[#DB4444] md:text-base"
                         >
                           {cat.name}
                         </Link>
@@ -185,7 +185,7 @@ export default function HeroSection() {
                     <Link
                       href={cat.href}
                       onClick={closeAll}
-                      className="block py-2 pr-4 text-base text-black transition hover:text-[#DB4444]"
+                      className="block py-2 pr-4 text-sm text-black transition hover:text-[#DB4444] md:text-base"
                     >
                       {cat.name}
                     </Link>
@@ -197,15 +197,21 @@ export default function HeroSection() {
         </aside>
 
         {/* Right: Banner */}
-        <div className="flex-1 overflow-hidden rounded md:mt-10 md:overflow-visible md:rounded-none">
-          <Image
-            src="/banner.png"
-            alt="iPhone 14 Series - Up to 10% off Voucher"
-            width={892}
-            height={344}
-            className="h-[200px] w-full object-cover object-left sm:h-[260px] md:h-auto md:object-contain"
-            priority
-          />
+        <div className="flex-1 overflow-hidden rounded-lg bg-black md:mt-10 md:rounded-none md:bg-transparent">
+          <Link
+            href="/products"
+            aria-label="Shop iPhone 14 Series - Up to 10% off Voucher"
+            className="group block w-full overflow-hidden rounded-lg md:rounded-none"
+          >
+            <Image
+              src="/banner.png"
+              alt="iPhone 14 Series - Up to 10% off Voucher"
+              width={892}
+              height={344}
+              className="aspect-16/9 max-h-[240px] w-full object-contain transition duration-300 group-hover:scale-[1.015] group-hover:opacity-95 sm:max-h-[300px] sm:object-cover md:aspect-auto md:max-h-none md:h-auto md:object-contain"
+              priority
+            />
+          </Link>
         </div>
       </div>
     </section>
