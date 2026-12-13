@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -134,7 +134,7 @@ function ReturnIcon() {
   );
 }
 
-export default function ProductDetailPage() {
+function ProductDetailContent() {
   const params = useParams();
   const id = params?.id;
   const router = useRouter();
@@ -511,5 +511,19 @@ export default function ProductDetailPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ProductDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[1170px] px-4 py-16 text-center text-sm text-gray-500">
+          Loading product...
+        </div>
+      }
+    >
+      <ProductDetailContent />
+    </Suspense>
   );
 }
