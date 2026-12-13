@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  devIndicators: false, // bottom-left Next.js icon hide korbe
   experimental: {
     agentFeedback: true,
   },
