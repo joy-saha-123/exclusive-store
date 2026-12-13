@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useShop } from "@/context/ShopContext";
 
 const products = [
   { id: 1, name: "The north coat", image: "/jacket.png", price: 260, oldPrice: 360, rating: 5, reviews: 65 },
@@ -25,7 +26,7 @@ function Stars({ rating }) {
 }
 
 export default function BestSellingProducts() {
-  const [liked, setLiked] = useState([]);
+  const { toggleWishlist, inWishlist } = useShop();
   const [preview, setPreview] = useState(null);
 
   useEffect(() => {
@@ -34,29 +35,30 @@ export default function BestSellingProducts() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const toggleLike = (id) =>
-    setLiked((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
+  const handleHeartClick = (e, product) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWishlist(product);
+  };
 
   return (
     <>
-      {/* 4 cards (large), 3 (medium), 2 (small), 1 (mobile) */}
-      <div className="mt-16 flex gap-[30px] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* 4 cards (large), 3 (medium), 2 (small), 1 (mobile, swipe) */}
+      <div className="mt-8 flex snap-x snap-mandatory gap-[30px] overflow-x-auto [scrollbar-width:none] sm:mt-16 [&::-webkit-scrollbar]:hidden">
         {products.map((p) => {
-          const isLiked = liked.includes(p.id);
+          const isLiked = inWishlist(p.name);
           return (
             <div
               key={p.id}
-              className="shrink-0 basis-full sm:basis-[calc((100%_-_30px)/2)] md:basis-[calc((100%_-_60px)/3)] lg:basis-[calc((100%_-_90px)/4)]"
+              className="shrink-0 basis-full snap-start sm:basis-[calc((100%_-_30px)/2)] md:basis-[calc((100%_-_60px)/3)] lg:basis-[calc((100%_-_90px)/4)]"
             >
               <div className="relative flex h-[250px] w-full items-center justify-center overflow-hidden rounded bg-[#F5F5F5]">
                 {/* Heart + Eye */}
                 <div className="absolute right-3 top-3 z-10 flex flex-col gap-2">
                   <button
                     type="button"
-                    onClick={() => toggleLike(p.id)}
-                    aria-label="Add to wishlist"
+                    onClick={(e) => handleHeartClick(e, p)}
+                    aria-label="Toggle wishlist"
                     aria-pressed={isLiked}
                     className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full bg-white"
                   >
@@ -143,13 +145,13 @@ export default function BestSellingProducts() {
               ×
             </button>
 
-            <div className="flex h-[320px] items-center justify-center rounded bg-[#F5F5F5]">
+            <div className="flex h-[260px] items-center justify-center rounded bg-[#F5F5F5] sm:h-[320px]">
               <Image
                 src={preview.image}
                 alt={preview.name}
                 width={320}
                 height={300}
-                className="h-auto max-h-[280px] w-auto max-w-[280px] object-contain"
+                className="h-auto max-h-[220px] w-auto max-w-[80%] object-contain sm:max-h-[280px]"
               />
             </div>
 

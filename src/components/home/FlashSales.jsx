@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useShop } from "@/context/ShopContext";
 
 const products = [
   { id: 1, name: "HAVIT HV-G92 Gamepad", image: "/game-pad.png", price: 120, oldPrice: 160, discount: 40, rating: 5, reviews: 88 },
@@ -35,14 +36,14 @@ function Stars({ rating }) {
 
 function TimeBox({ label, value, last }) {
   return (
-    <div className="flex items-end gap-3 sm:gap-4">
+    <div className="flex items-end gap-2 sm:gap-4">
       <div>
         <p className="text-xs font-medium">{label}</p>
-        <p className="text-2xl font-bold tracking-wider sm:text-[32px] sm:leading-[30px]">
+        <p className="text-xl font-bold tracking-wider sm:text-[32px] sm:leading-[30px]">
           {value}
         </p>
       </div>
-      {!last && <span className="pb-1 text-xl font-bold text-[#DB4444]">:</span>}
+      {!last && <span className="pb-1 text-lg font-bold text-[#DB4444] sm:text-xl">:</span>}
     </div>
   );
 }
@@ -69,9 +70,9 @@ function ArrowIcon({ dir }) {
 }
 
 export default function FlashSales() {
+  const { toggleWishlist, inWishlist } = useShop();
   const scrollRef = useRef(null);
   const [timeLeft, setTimeLeft] = useState(3 * 86400 + 23 * 3600 + 19 * 60 + 56);
-  const [liked, setLiked] = useState([]);
   const [preview, setPreview] = useState(null);
 
   useEffect(() => {
@@ -99,13 +100,17 @@ export default function FlashSales() {
     el.scrollBy({ left: dir * step, behavior: "smooth" });
   };
 
-  const toggleLike = (id) =>
-    setLiked((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
+  const handleHeartClick = (e, product) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWishlist(product);
+  };
+
+  const arrowBtn =
+    "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#F5F5F5] hover:bg-gray-200 sm:h-[46px] sm:w-[46px]";
 
   return (
-    <section className="mx-auto mt-20 max-w-[1202px] px-4">
+    <section className="mx-auto mt-12 max-w-[1202px] px-4 sm:mt-20">
       {/* Label */}
       <div className="flex items-center gap-4">
         <span className="h-10 w-5 rounded bg-[#DB4444]" />
@@ -113,12 +118,12 @@ export default function FlashSales() {
       </div>
 
       {/* Title + timer + arrows */}
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-wrap items-end gap-8 sm:gap-20">
-          <h2 className="text-3xl font-semibold tracking-wider sm:text-4xl">
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-4 sm:gap-6">
+        <div className="flex flex-wrap items-end gap-4 sm:gap-20">
+          <h2 className="text-2xl font-semibold tracking-wider sm:text-4xl">
             Flash Sales
           </h2>
-          <div className="flex items-end gap-3 sm:gap-4">
+          <div className="flex items-end gap-2 sm:gap-4">
             <TimeBox label="Days" value={pad(days)} />
             <TimeBox label="Hours" value={pad(hours)} />
             <TimeBox label="Minutes" value={pad(minutes)} />
@@ -131,7 +136,7 @@ export default function FlashSales() {
             type="button"
             onClick={() => slide(-1)}
             aria-label="Previous"
-            className="flex h-[46px] w-[46px] cursor-pointer items-center justify-center rounded-full bg-[#F5F5F5] hover:bg-gray-200"
+            className={arrowBtn}
           >
             <ArrowIcon dir="left" />
           </button>
@@ -139,112 +144,116 @@ export default function FlashSales() {
             type="button"
             onClick={() => slide(1)}
             aria-label="Next"
-            className="flex h-[46px] w-[46px] cursor-pointer items-center justify-center rounded-full bg-[#F5F5F5] hover:bg-gray-200"
+            className={arrowBtn}
           >
             <ArrowIcon dir="right" />
           </button>
         </div>
       </div>
 
-      {/* Products slider: 4 cards (large), 3 (medium), 2 (small), 1 (mobile) */}
+      {/* Products slider: 4 cards (large), 3 (medium), 2 (small), 1 (mobile, swipe) */}
       <div
         ref={scrollRef}
-        className="mt-10 flex gap-[30px] overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-6 flex snap-x snap-mandatory gap-[30px] overflow-x-auto scroll-smooth [scrollbar-width:none] sm:mt-10 [&::-webkit-scrollbar]:hidden"
       >
-        {products.map((p) => (
-          <div
-            key={p.id}
-            className="shrink-0 basis-full sm:basis-[calc((100%_-_30px)/2)] md:basis-[calc((100%_-_60px)/3)] lg:basis-[calc((100%_-_90px)/4)]"
-          >
-            {/* Image box */}
-            <div className="group relative flex h-[250px] w-full items-center justify-center overflow-hidden rounded bg-[#F5F5F5]">
-              <span className="absolute left-3 top-3 rounded bg-[#DB4444] px-3 py-1 text-xs text-white">
-                -{p.discount}%
-              </span>
+        {products.map((p) => {
+          const isLiked = inWishlist(p.name);
+          return (
+            <div
+              key={p.id}
+              className="shrink-0 basis-full snap-start sm:basis-[calc((100%_-_30px)/2)] md:basis-[calc((100%_-_60px)/3)] lg:basis-[calc((100%_-_90px)/4)]"
+            >
+              {/* Image box */}
+              <div className="group relative flex h-[250px] w-full items-center justify-center overflow-hidden rounded bg-[#F5F5F5]">
+                <span className="absolute left-3 top-3 rounded bg-[#DB4444] px-3 py-1 text-xs text-white">
+                  -{p.discount}%
+                </span>
 
-              {/* Heart + Eye */}
-              <div className="absolute right-3 top-3 z-10 flex flex-col gap-2">
+                {/* Heart + Eye */}
+                <div className="absolute right-3 top-3 z-10 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => handleHeartClick(e, p)}
+                    aria-label="Add to wishlist"
+                    aria-pressed={isLiked}
+                    className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full bg-white"
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill={isLiked ? "#DB4444" : "none"}
+                      stroke={isLiked ? "#DB4444" : "currentColor"}
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPreview(p)}
+                    aria-label="Quick view"
+                    className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full bg-white"
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+
+                <Image
+                  src={p.image}
+                  alt={p.name}
+                  width={190}
+                  height={180}
+                  className="h-auto max-h-[180px] w-auto max-w-[70%] object-contain"
+                />
+
+                {/* Add To Cart: hover e ashe, touch screen e shobshomoy dekha jay */}
                 <button
                   type="button"
-                  onClick={() => toggleLike(p.id)}
-                  aria-label="Add to wishlist"
-                  className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full bg-white"
+                  className="absolute bottom-0 left-0 h-[41px] w-full translate-y-full cursor-pointer bg-black text-white transition-transform duration-300 group-hover:translate-y-0 [@media(hover:none)]:translate-y-0"
                 >
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill={liked.includes(p.id) ? "#DB4444" : "none"}
-                    stroke={liked.includes(p.id) ? "#DB4444" : "currentColor"}
-                    strokeWidth="1.8"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z" />
-                  </svg>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPreview(p)}
-                  aria-label="Quick view"
-                  className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full bg-white"
-                >
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
+                  Add To Cart
                 </button>
               </div>
 
-              <Image
-                src={p.image}
-                alt={p.name}
-                width={190}
-                height={180}
-                className="h-auto max-h-[180px] w-auto max-w-[70%] object-contain"
-              />
-
-              {/* Add To Cart (hover korle ashbe) */}
-              <button
-                type="button"
-                className="absolute bottom-0 left-0 h-[41px] w-full translate-y-full cursor-pointer bg-black text-white transition-transform duration-300 group-hover:translate-y-0"
-              >
-                Add To Cart
-              </button>
+              {/* Info */}
+              <h3 className="mt-4 font-medium">{p.name}</h3>
+              <div className="mt-2 flex gap-3">
+                <span className="font-medium text-[#DB4444]">${p.price}</span>
+                <span className="font-medium text-black/50 line-through">
+                  ${p.oldPrice}
+                </span>
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <Stars rating={p.rating} />
+                <span className="text-sm font-semibold text-black/50">
+                  ({p.reviews})
+                </span>
+              </div>
             </div>
-
-            {/* Info */}
-            <h3 className="mt-4 font-medium">{p.name}</h3>
-            <div className="mt-2 flex gap-3">
-              <span className="font-medium text-[#DB4444]">${p.price}</span>
-              <span className="font-medium text-black/50 line-through">
-                ${p.oldPrice}
-              </span>
-            </div>
-            <div className="mt-2 flex items-center gap-2">
-              <Stars rating={p.rating} />
-              <span className="text-sm font-semibold text-black/50">
-                ({p.reviews})
-              </span>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* View all */}
-      <div className="mt-10 flex justify-center border-b border-black/20 pb-16">
+      <div className="mt-8 flex justify-center border-b border-black/20 pb-8 sm:mt-10 sm:pb-16">
         <Link
           href="/products"
-          className="rounded bg-[#DB4444] px-12 py-4 font-medium text-white hover:bg-[#c33a3a]"
+          className="rounded bg-[#DB4444] px-8 py-3 font-medium text-white hover:bg-[#c33a3a] sm:px-12 sm:py-4"
         >
           View All Products
         </Link>
@@ -264,18 +273,18 @@ export default function FlashSales() {
               type="button"
               onClick={() => setPreview(null)}
               aria-label="Close"
-              className="absolute right-3 top-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F5F5F5] text-xl hover:bg-gray-200"
+              className="absolute right-3 top-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-xl shadow hover:bg-gray-200"
             >
               ×
             </button>
 
-            <div className="flex h-[320px] items-center justify-center rounded bg-[#F5F5F5]">
+            <div className="flex h-[260px] items-center justify-center rounded bg-[#F5F5F5] sm:h-[320px]">
               <Image
                 src={preview.image}
                 alt={preview.name}
                 width={320}
                 height={300}
-                className="h-auto max-h-[280px] w-auto max-w-[280px] object-contain"
+                className="h-auto max-h-[220px] w-auto max-w-[80%] object-contain sm:max-h-[280px]"
               />
             </div>
 
