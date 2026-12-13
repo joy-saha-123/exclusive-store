@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -93,7 +93,25 @@ const ACCOUNT_ITEMS = [
   },
 ];
 
-export default function Header() {
+function SearchIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="M21 21l-4.3-4.3" />
+    </svg>
+  );
+}
+
+function HeaderContent() {
   const pathname = usePathname();
   const router = useRouter();
   const { cart, wishlist } = useShop();
@@ -101,9 +119,9 @@ export default function Header() {
   const [search, setSearch] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const accountRef = useRef(null);
 
-  // Heart icon is red when you are on the wishlist page
   const onWishlist = pathname === "/wishlist";
 
   useEffect(() => {
@@ -129,13 +147,20 @@ export default function Header() {
   }, [pathname]);
 
   useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     const handleOutside = (e) => {
       if (accountRef.current && !accountRef.current.contains(e.target)) {
         setAccountOpen(false);
       }
     };
     const handleEsc = (e) => {
-      if (e.key === "Escape") setAccountOpen(false);
+      if (e.key === "Escape") {
+        setAccountOpen(false);
+        setMobileOpen(false);
+      }
     };
 
     document.addEventListener("mousedown", handleOutside);
@@ -150,6 +175,7 @@ export default function Header() {
     e.preventDefault();
     if (!search.trim()) return;
     router.push(`/products?search=${encodeURIComponent(search.trim())}`);
+    setMobileOpen(false);
   };
 
   const handleLogout = () => {
@@ -162,19 +188,46 @@ export default function Header() {
 
   return (
     <header className="relative z-40 border-b border-black/30 bg-white">
-      <div className="mx-auto flex max-w-[1170px] items-center justify-between px-4 py-4">
-        <Link href="/" className="shrink-0">
-          <Image
-            src="/Logo.png"
-            alt="Exclusive"
-            width={118}
-            height={24}
-            className="h-auto w-[118px]"
-            priority
-          />
-        </Link>
+      <div className="mx-auto flex max-w-[1170px] items-center justify-between gap-3 px-4 py-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded hover:bg-[#F5F5F5] lg:hidden"
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {mobileOpen ? (
+                <path d="M6 6l12 12M18 6L6 18" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              )}
+            </svg>
+          </button>
 
-        <nav className="hidden items-center gap-12 md:flex">
+          <Link href="/" className="shrink-0">
+            <Image
+              src="/Logo.png"
+              alt="Exclusive"
+              width={118}
+              height={24}
+              className="h-auto w-[100px] sm:w-[118px]"
+              priority
+            />
+          </Link>
+        </div>
+
+        <nav className="hidden items-center gap-12 lg:flex">
           {links.map((link) => {
             const active = pathname === link.href;
             return (
@@ -191,7 +244,7 @@ export default function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-3 sm:gap-5">
           <form
             onSubmit={handleSearch}
             className="hidden items-center rounded bg-[#F5F5F5] py-[7px] pl-5 pr-3 lg:flex"
@@ -204,23 +257,10 @@ export default function Header() {
               className="w-[190px] bg-transparent text-xs text-black outline-none placeholder:text-black/50"
             />
             <button type="submit" aria-label="Search" className="cursor-pointer">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="M21 21l-4.3-4.3" />
-              </svg>
+              <SearchIcon />
             </button>
           </form>
 
-          {/* Heart icon -> Wishlist page, or back to Home if already on Wishlist */}
           <Link
             href={onWishlist ? "/" : "/wishlist"}
             aria-label={onWishlist ? "Back to Home" : "Wishlist"}
@@ -246,9 +286,14 @@ export default function Header() {
             )}
           </Link>
 
-          {/* Cart icon (with count badge) */}
           <Link href="/cart" aria-label="Cart" className="relative shrink-0">
-            <Image src="/cart_1.png" alt="Cart" width={30} height={30} />
+            <Image
+              src="/cart_1.png"
+              alt="Cart"
+              width={30}
+              height={30}
+              className="h-auto w-[26px] sm:w-[30px]"
+            />
             {cart.length > 0 && (
               <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#DB4444] text-[10px] text-white">
                 {cart.length}
@@ -325,6 +370,52 @@ export default function Header() {
           )}
         </div>
       </div>
+
+      {mobileOpen && (
+        <div className="border-t border-black/10 bg-white px-4 pb-4 pt-3 lg:hidden">
+          <form
+            onSubmit={handleSearch}
+            className="flex items-center rounded bg-[#F5F5F5] py-[9px] pl-4 pr-3"
+          >
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="What are you looking for?"
+              className="w-full bg-transparent text-sm text-black outline-none placeholder:text-black/50"
+            />
+            <button type="submit" aria-label="Search" className="cursor-pointer">
+              <SearchIcon />
+            </button>
+          </form>
+
+          <nav className="mt-3 flex flex-col">
+            {links.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`border-b border-black/10 py-3 text-base ${
+                    active ? "font-semibold text-[#DB4444]" : "text-black"
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      )}
     </header>
+  );
+}
+
+export default function Header() {
+  return (
+    <Suspense fallback={null}>
+      <HeaderContent />
+    </Suspense>
   );
 }
