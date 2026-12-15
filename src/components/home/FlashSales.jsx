@@ -70,10 +70,11 @@ function ArrowIcon({ dir }) {
 }
 
 export default function FlashSales() {
-  const { toggleWishlist, inWishlist } = useShop();
+  const { addToCart, toggleWishlist, inWishlist } = useShop();
   const scrollRef = useRef(null);
   const [timeLeft, setTimeLeft] = useState(3 * 86400 + 23 * 3600 + 19 * 60 + 56);
   const [preview, setPreview] = useState(null);
+  const [added, setAdded] = useState(null);
 
   useEffect(() => {
     const t = setInterval(() => setTimeLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
@@ -104,6 +105,13 @@ export default function FlashSales() {
     e.preventDefault();
     e.stopPropagation();
     toggleWishlist(product);
+  };
+
+  // Add To Cart: product goes to the shared cart (Header badge + /cart page)
+  const handleAdd = (product) => {
+    addToCart(product);
+    setAdded(product.id);
+    setTimeout(() => setAdded(null), 1500);
   };
 
   const arrowBtn =
@@ -224,9 +232,10 @@ export default function FlashSales() {
                 {/* Add To Cart: hover e ashe, touch screen e shobshomoy dekha jay */}
                 <button
                   type="button"
+                  onClick={() => handleAdd(p)}
                   className="absolute bottom-0 left-0 h-[41px] w-full translate-y-full cursor-pointer bg-black text-white transition-transform duration-300 group-hover:translate-y-0 [@media(hover:none)]:translate-y-0"
                 >
-                  Add To Cart
+                  {added === p.id ? "Added ✓" : "Add To Cart"}
                 </button>
               </div>
 
